@@ -5,23 +5,24 @@ import WebKit
 struct BBVKApp: App {
     var body: some Scene {
         WindowGroup {
-            BBVKWebShell().preferredColorScheme(.dark)
+            BBVKWebShell()
         }
     }
 }
 
 struct BBVKWebShell: View {
+    @AppStorage("bbvkLightMode") private var isLightMode = false
     @State private var webView: WKWebView?
     @State private var canGoBack = false
     @State private var canGoForward = false
-    private let ink = Color(red: 0.035, green: 0.035, blue: 0.075)
+    private var ink: Color { isLightMode ? Color(red: 0.97, green: 0.97, blue: 0.99) : Color(red: 0.035, green: 0.035, blue: 0.075) }
     private let violet = Color(red: 0.39, green: 0.28, blue: 0.91)
     private let blue = Color(red: 0.20, green: 0.58, blue: 0.96)
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            BBVKWebView(url: URL(string: "https://bbvipkosovo.com")!, webView: $webView, canGoBack: $canGoBack, canGoForward: $canGoForward)
+            BBVKWebView(url: URL(string: "https://bbvipkosovo.com")!, webView: $webView, canGoBack: $canGoBack, canGoForward: $canGoForward, isLightMode: $isLightMode)
                 .background(ink)
         }
         .background(ink.ignoresSafeArea())
@@ -32,15 +33,17 @@ struct BBVKWebShell: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            Text("BBVK").font(.system(size: 17, weight: .semibold)).tracking(1.1).foregroundStyle(.white)
+            Text("BBVK").font(.system(size: 17, weight: .semibold)).tracking(1.1).foregroundStyle(isLightMode ? Color.black.opacity(0.88) : Color.white)
             Text("+").font(.system(size: 17, weight: .medium)).foregroundStyle(violet).padding(.leading, 1)
             Spacer()
+            Button { isLightMode.toggle() } label: { Image(systemName: isLightMode ? "moon" : "sun.max") }
+                .font(.system(size: 14, weight: .medium)).foregroundStyle(isLightMode ? Color.black.opacity(0.7) : Color.white.opacity(0.78)).buttonStyle(.plain).padding(.trailing, 20)
             HStack(spacing: 20) {
                 Button { webView?.goBack() } label: { Image(systemName: "chevron.left") }.disabled(!canGoBack)
                 Button { webView?.reload() } label: { Image(systemName: "arrow.clockwise") }
                 Button { webView?.goForward() } label: { Image(systemName: "chevron.right") }.disabled(!canGoForward)
             }
-            .font(.system(size: 14, weight: .medium)).foregroundStyle(.white.opacity(0.78)).buttonStyle(.plain)
+            .font(.system(size: 14, weight: .medium)).foregroundStyle(isLightMode ? Color.black.opacity(0.7) : Color.white.opacity(0.78)).buttonStyle(.plain)
         }
         .padding(.horizontal, 20).frame(height: 48).background(ink)
     }
@@ -51,6 +54,7 @@ struct BBVKWebView: UIViewRepresentable {
     @Binding var webView: WKWebView?
     @Binding var canGoBack: Bool
     @Binding var canGoForward: Bool
+    @Binding var isLightMode: Bool
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -68,7 +72,12 @@ struct BBVKWebView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        let script = isLightMode ? "document.getElementById('bbvk-light-theme') || (() => { const s = document.createElement('style'); s.id = 'bbvk-light-theme'; s.textContent = 'html, body, #page, #content, main, .site, .site-content { background: #f8f8fc !important; color: #191927 !important; } body, p, li, h1, h2, h3, h4, h5, h6, label { color: #191927 !important; } a { color: #5141c9 !important; }'; document.head.appendChild(s); return s; })();" : "document.getElementById('bbvk-light-theme')?.remove();"
+        uiView.evaluateJavaScript(script, completionHandler: nil)
+        uiView.backgroundColor = isLightMode ? UIColor(red: 0.97, green: 0.97, blue: 0.99, alpha: 1) : UIColor(red: 0.035, green: 0.035, blue: 0.075, alpha: 1)
+        uiView.scrollView.backgroundColor = uiView.backgroundColor
+    }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     class Coordinator: NSObject, WKNavigationDelegate {
