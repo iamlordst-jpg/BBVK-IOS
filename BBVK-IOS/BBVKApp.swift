@@ -15,7 +15,6 @@ struct BBVKWebShell: View {
     @State private var webView: WKWebView?
     @State private var canGoBack = false
     @State private var canGoForward = false
-    @State private var isLoading = false
 
     private let ink = Color(red: 0.035, green: 0.035, blue: 0.075)
     private let violet = Color(red: 0.39, green: 0.28, blue: 0.91)
@@ -29,8 +28,7 @@ struct BBVKWebShell: View {
                 url: URL(string: "https://bbvipkosovo.com")!,
                 webView: $webView,
                 canGoBack: $canGoBack,
-                canGoForward: $canGoForward,
-                isLoading: $isLoading
+                canGoForward: $canGoForward
             )
             .background(ink)
         }
@@ -63,22 +61,16 @@ struct BBVKWebShell: View {
             Spacer()
 
             HStack(spacing: 20) {
-                Button {
-                    webView?.goBack()
-                } label: {
+                Button { webView?.goBack() } label: {
                     Image(systemName: "chevron.left")
                 }
                 .disabled(!canGoBack)
 
-                Button {
-                    webView?.reload()
-                } label: {
+                Button { webView?.reload() } label: {
                     Image(systemName: "arrow.clockwise")
                 }
 
-                Button {
-                    webView?.goForward()
-                } label: {
+                Button { webView?.goForward() } label: {
                     Image(systemName: "chevron.right")
                 }
                 .disabled(!canGoForward)
@@ -98,10 +90,11 @@ struct BBVKWebView: UIViewRepresentable {
     @Binding var webView: WKWebView?
     @Binding var canGoBack: Bool
     @Binding var canGoForward: Bool
-    @Binding var isLoading: Bool
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
@@ -127,27 +120,42 @@ struct BBVKWebView: UIViewRepresentable {
             self.parent = parent
         }
 
-        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-            updateState(webView, loading: true)
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            // Keep HTML5 video inline and remove the duplicate site title below BBVK+.
+            let script = """
+            (() => {
+              document.querySelectorAll('video').forEach(video => {
+                video.setAttribute('playsinline', '');
+                video.setAttribute('webkit-playsinline', '');
+              });
+              const title = 'Big Brother VIP Kosova';
+              document.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el => {
+                if ((el.textContent || '').trim().toLowerCase() === title.toLowerCase()) {
+                  el.style.setProperty('display', 'none', 'important');
+                }
+              });
+            })();
+            """
+            webView.evaluateJavaScript(script)
+            updateState(webView)
         }
 
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            updateState(webView, loading: false)
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            updateState(webView)
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            updateState(webView, loading: false)
+            updateState(webView)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            updateState(webView, loading: false)
+            updateState(webView)
         }
 
-        private func updateState(_ webView: WKWebView, loading: Bool) {
+        private func updateState(_ webView: WKWebView) {
             DispatchQueue.main.async {
                 self.parent.canGoBack = webView.canGoBack
                 self.parent.canGoForward = webView.canGoForward
-                self.parent.isLoading = loading
             }
         }
     }
