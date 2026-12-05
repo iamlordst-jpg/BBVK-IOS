@@ -11,7 +11,7 @@ struct BBVKApp: App {
 }
 
 struct BBVKWebShell: View {
-    @AppStorage("bbvkLightMode") private var isLightMode = false
+    @AppStorage("bbvkLightModeV2") private var isLightMode = true
     @State private var webView: WKWebView?
     @State private var canGoBack = false
     @State private var canGoForward = false
@@ -31,21 +31,35 @@ struct BBVKWebShell: View {
         }
     }
 
+    private func toolbarButton(_ symbol: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(isLightMode ? Color(red: 0.28, green: 0.29, blue: 0.40) : Color.white.opacity(0.82))
+                .frame(width: 30, height: 30)
+                .background(isLightMode ? Color(red: 0.94, green: 0.94, blue: 0.97) : Color.white.opacity(0.07), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.35 : 1)
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
-            Text("BBVK").font(.system(size: 17, weight: .semibold)).tracking(1.1).foregroundStyle(isLightMode ? Color.black.opacity(0.88) : Color.white)
-            Text("+").font(.system(size: 17, weight: .medium)).foregroundStyle(violet).padding(.leading, 1)
+            Text("BBVK").font(.system(size: 17, weight: .bold)).tracking(0.7).foregroundStyle(isLightMode ? Color(red: 0.12, green: 0.13, blue: 0.22) : Color.white)
+            Text("+").font(.system(size: 18, weight: .bold)).foregroundStyle(violet).padding(.leading, 2)
             Spacer()
-            Button { isLightMode.toggle() } label: { Image(systemName: isLightMode ? "moon" : "sun.max") }
-                .font(.system(size: 14, weight: .medium)).foregroundStyle(isLightMode ? Color.black.opacity(0.7) : Color.white.opacity(0.78)).buttonStyle(.plain).padding(.trailing, 20)
-            HStack(spacing: 20) {
-                Button { webView?.goBack() } label: { Image(systemName: "chevron.left") }.disabled(!canGoBack)
-                Button { webView?.reload() } label: { Image(systemName: "arrow.clockwise") }
-                Button { webView?.goForward() } label: { Image(systemName: "chevron.right") }.disabled(!canGoForward)
+            HStack(spacing: 8) {
+                toolbarButton(isLightMode ? "moon.fill" : "sun.max.fill") { isLightMode.toggle() }
+                toolbarButton("chevron.left", disabled: !canGoBack) { webView?.goBack() }
+                toolbarButton("arrow.clockwise") { webView?.reload() }
+                toolbarButton("chevron.right", disabled: !canGoForward) { webView?.goForward() }
             }
-            .font(.system(size: 14, weight: .medium)).foregroundStyle(isLightMode ? Color.black.opacity(0.7) : Color.white.opacity(0.78)).buttonStyle(.plain)
         }
-        .padding(.horizontal, 20).frame(height: 48).background(ink)
+        .padding(.horizontal, 16).frame(height: 54).background(ink)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(isLightMode ? Color(red: 0.88, green: 0.88, blue: 0.94) : Color.white.opacity(0.08)).frame(height: 0.5)
+        }
     }
 }
 
@@ -73,7 +87,7 @@ struct BBVKWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        let script = isLightMode ? "document.getElementById('bbvk-light-theme') || (() => { const s = document.createElement('style'); s.id = 'bbvk-light-theme'; s.textContent = 'html, body, #page, #content, main, .site, .site-content { background: #f8f8fc !important; color: #191927 !important; } body, p, li, h1, h2, h3, h4, h5, h6, label { color: #191927 !important; } a { color: #5141c9 !important; }'; document.head.appendChild(s); return s; })();" : "document.getElementById('bbvk-light-theme')?.remove();"
+        let script = isLightMode ? "(() => { let s = document.getElementById('bbvk-light-theme'); if (!s) { s = document.createElement('style'); s.id = 'bbvk-light-theme'; document.head.appendChild(s); } s.textContent = 'html,body,#page,#content,main,.site,.site-content{background:#f5f6fb!important;color:#202033!important} body,p,li,h1,h2,h3,h4,h5,h6,label,small,strong{color:#202033!important} a{color:#5545c9!important} article,.post,.entry,.wp-block-group,.card,.widget,.video-card,.channel-card{background:#fff!important;border-color:#e7e7f0!important;border-radius:12px!important} button,.button,input[type=submit],.wp-block-button__link{background:linear-gradient(135deg,#6555d9,#4d63d5)!important;color:#fff!important;border:0!important;border-radius:9px!important} input,select,textarea{background:#fff!important;color:#202033!important;border:1px solid #dedeea!important;border-radius:8px!important} video,iframe{background:#101018!important}'; })();" : "document.getElementById('bbvk-light-theme')?.remove();"
         uiView.evaluateJavaScript(script, completionHandler: nil)
         uiView.backgroundColor = isLightMode ? UIColor(red: 0.97, green: 0.97, blue: 0.99, alpha: 1) : UIColor(red: 0.035, green: 0.035, blue: 0.075, alpha: 1)
         uiView.scrollView.backgroundColor = uiView.backgroundColor
@@ -115,6 +129,11 @@ struct BBVKWebView: UIViewRepresentable {
               }
             })();
             """
+            webView.evaluateJavaScript(script, completionHandler: nil)
+        }
+
+        private func applyTheme(to webView: WKWebView) {
+            let script = parent.isLightMode ? "(() => { let s = document.getElementById('bbvk-light-theme'); if (!s) { s = document.createElement('style'); s.id = 'bbvk-light-theme'; document.head.appendChild(s); } s.textContent = 'html,body,#page,#content,main,.site,.site-content{background:#f5f6fb!important;color:#202033!important} body,p,li,h1,h2,h3,h4,h5,h6,label,small,strong{color:#202033!important} a{color:#5545c9!important} article,.post,.entry,.wp-block-group,.card,.widget,.video-card,.channel-card{background:#fff!important;border-color:#e7e7f0!important;border-radius:12px!important} button,.button,input[type=submit],.wp-block-button__link{background:linear-gradient(135deg,#6555d9,#4d63d5)!important;color:#fff!important;border:0!important;border-radius:9px!important} input,select,textarea{background:#fff!important;color:#202033!important;border:1px solid #dedeea!important;border-radius:8px!important} video,iframe{background:#101018!important}'; })();" : "document.getElementById('bbvk-light-theme')?.remove();"
             webView.evaluateJavaScript(script, completionHandler: nil)
         }
 
