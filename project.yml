@@ -1,0 +1,20 @@
+name: BBVK-IOS
+options:
+  bundleIdPrefix: com.bbvk
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  BBVK-IOS:
+    type: application
+    platform: iOS
+    sources:
+      - BBVK-IOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bbvk.ios
+        PRODUCT_NAME: BBVK-IOS
+        INFOPLIST_KEY_CFBundleDisplayName: BBVK-IOS
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
