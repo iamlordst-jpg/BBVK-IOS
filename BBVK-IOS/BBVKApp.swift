@@ -72,7 +72,7 @@ struct BBVKHomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack { Text("BIG").foregroundStyle(.white) + Text(" BROTHER").foregroundStyle(red) }
+            HStack(spacing: 0) { Text("BIG").foregroundStyle(.white); Text(" BROTHER").foregroundStyle(red) }
                 .font(.system(size: 27, weight: .black, design: .rounded)).tracking(-1)
             Text("VIP KOSOVA").font(.system(size: 20, weight: .heavy, design: .rounded)).tracking(4).foregroundStyle(.white)
             Rectangle().fill(red).frame(width: 54, height: 4).padding(.top, 3)
