@@ -5,142 +5,150 @@ import WebKit
 struct BBVKApp: App {
     var body: some Scene {
         WindowGroup {
-            BBVKHomeView()
+            BBVKWebShell()
+                .preferredColorScheme(.dark)
         }
     }
 }
 
-struct BBVKHomeView: View {
-    @State private var showBBVK = false
+struct BBVKWebShell: View {
+    @State private var webView: WKWebView?
+    @State private var canGoBack = false
+    @State private var canGoForward = false
+    @State private var isLoading = false
 
-    private let red = Color(red: 0.88, green: 0.07, blue: 0.16)
-    private let background = Color(red: 0.045, green: 0.045, blue: 0.055)
+    private let ink = Color(red: 0.035, green: 0.035, blue: 0.075)
+    private let violet = Color(red: 0.39, green: 0.28, blue: 0.91)
+    private let blue = Color(red: 0.20, green: 0.58, blue: 0.96)
 
     var body: some View {
-        ZStack {
-            background.ignoresSafeArea()
+        VStack(spacing: 0) {
+            header
 
-            VStack(spacing: 0) {
-                Spacer()
+            BBVKWebView(
+                url: URL(string: "https://bbvipkosovo.com")!,
+                webView: $webView,
+                canGoBack: $canGoBack,
+                canGoForward: $canGoForward,
+                isLoading: $isLoading
+            )
+            .background(ink)
+        }
+        .background(ink.ignoresSafeArea())
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [violet.opacity(0.85), blue.opacity(0.7)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 1)
+        }
+    }
 
-                VStack(spacing: 7) {
-                    HStack(spacing: 0) {
-                        Text("BIG").foregroundStyle(.white)
-                        Text(" BROTHER").foregroundStyle(red)
-                    }
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .tracking(-1.4)
+    private var header: some View {
+        HStack(spacing: 0) {
+            Text("BBVK")
+                .font(.system(size: 17, weight: .semibold, design: .default))
+                .tracking(1.1)
+                .foregroundStyle(.white)
 
-                    Text("VIP KOSOVA")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .tracking(5.5)
-                        .foregroundStyle(.white)
+            Text("+")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(violet)
+                .padding(.leading, 1)
 
-                    Rectangle()
-                        .fill(red)
-                        .frame(width: 48, height: 3)
-                        .padding(.top, 13)
+            Spacer()
 
-                    Text("BBVK+")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .tracking(3)
-                        .foregroundStyle(.white.opacity(0.42))
-                        .padding(.top, 9)
+            HStack(spacing: 20) {
+                Button {
+                    webView?.goBack()
+                } label: {
+                    Image(systemName: "chevron.left")
                 }
-
-                Spacer()
+                .disabled(!canGoBack)
 
                 Button {
-                    showBBVK = true
+                    webView?.reload()
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 13, weight: .bold))
-                        Text("SHIKO BBVK")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                            .tracking(1.2)
-                        Spacer()
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.65))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 20)
-                    .frame(height: 58)
-                    .background(red)
-                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    Image(systemName: "arrow.clockwise")
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 28)
 
-                Spacer()
-
-                Text("FAN-MADE APP")
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .tracking(2)
-                    .foregroundStyle(.white.opacity(0.22))
-                    .padding(.bottom, 18)
+                Button {
+                    webView?.goForward()
+                } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .disabled(!canGoForward)
             }
-            .padding(.top, 30)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(.white.opacity(0.78))
+            .buttonStyle(.plain)
         }
-        .preferredColorScheme(.dark)
-        .sheet(isPresented: $showBBVK) {
-            BBVKWebScreen(url: URL(string: "https://bbvipkosovo.com")!)
-        }
-    }
-}
-
-struct BBVKWebScreen: View {
-    let url: URL
-    @Environment(\.dismiss) private var dismiss
-    @State private var reloadID = UUID()
-
-    var body: some View {
-        NavigationStack {
-            BBVKWebView(url: url, reloadID: reloadID)
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("BBVK")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("Mbyll") { dismiss() }
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            reloadID = UUID()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                    }
-                }
-        }
-        .preferredColorScheme(.dark)
+        .padding(.horizontal, 20)
+        .frame(height: 48)
+        .background(ink)
     }
 }
 
 struct BBVKWebView: UIViewRepresentable {
     let url: URL
-    let reloadID: UUID
+    @Binding var webView: WKWebView?
+    @Binding var canGoBack: Bool
+    @Binding var canGoForward: Bool
+    @Binding var isLoading: Bool
 
     func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
-        view.scrollView.contentInsetAdjustmentBehavior = .never
+        let configuration = WKWebViewConfiguration()
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        view.scrollView.contentInsetAdjustmentBehavior = .automatic
+        view.isOpaque = false
+        view.backgroundColor = UIColor(red: 0.035, green: 0.035, blue: 0.075, alpha: 1)
+        view.scrollView.backgroundColor = view.backgroundColor
+        webView = view
         view.load(URLRequest(url: url))
         return view
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        guard context.coordinator.lastReload != reloadID else { return }
-        context.coordinator.lastReload = reloadID
-        uiView.load(URLRequest(url: url))
-    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(self)
     }
 
-    class Coordinator {
-        var lastReload = UUID()
+    class Coordinator: NSObject, WKNavigationDelegate {
+        var parent: BBVKWebView
+
+        init(_ parent: BBVKWebView) {
+            self.parent = parent
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            updateState(webView, loading: true)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            updateState(webView, loading: false)
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            updateState(webView, loading: false)
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            updateState(webView, loading: false)
+        }
+
+        private func updateState(_ webView: WKWebView, loading: Bool) {
+            DispatchQueue.main.async {
+                self.parent.canGoBack = webView.canGoBack
+                self.parent.canGoForward = webView.canGoForward
+                self.parent.isLoading = loading
+            }
+        }
     }
 }
