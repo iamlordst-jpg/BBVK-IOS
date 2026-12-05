@@ -13,6 +13,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bbvk.ios
         PRODUCT_NAME: BBVK-IOS
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: BBVK-IOS
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
