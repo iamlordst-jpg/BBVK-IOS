@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#172d64"/><stop offset=".55" stop-color="#08132d"/><stop offset="1" stop-color="#030712"/></radialGradient>
+ <linearGradient id="eye" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff39c7"/><stop offset=".48" stop-color="#745dff"/><stop offset="1" stop-color="#32dcff"/></linearGradient>
+ <radialGradient id="lens" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#3c92ff"/><stop offset=".48" stop-color="#153a86"/><stop offset="1" stop-color="#071128"/></radialGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="512" cy="512" r="330" fill="#477bff" opacity=".12" filter="url(#glow)"/>
+<path d="M170 512 C280 330 420 245 512 245 C604 245 744 330 854 512 C744 694 604 779 512 779 C420 779 280 694 170 512Z" fill="none" stroke="url(#eye)" stroke-width="28" stroke-linejoin="round"/>
+<path d="M230 512 C335 390 427 330 512 330 C597 330 689 390 794 512 C689 634 597 694 512 694 C427 694 335 634 230 512Z" fill="#0b1a3c" stroke="#6daeff" stroke-opacity=".5" stroke-width="8"/>
+<circle cx="512" cy="512" r="172" fill="url(#lens)" stroke="#a4eaff" stroke-width="10"/>
+<circle cx="512" cy="512" r="112" fill="none" stroke="url(#eye)" stroke-width="22"/>
+<circle cx="512" cy="512" r="65" fill="#050b1b" stroke="#49dfff" stroke-width="12"/>
+<circle cx="485" cy="482" r="24" fill="#e8faff" opacity=".85"/>
+</svg>
