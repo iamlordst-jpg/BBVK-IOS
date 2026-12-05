@@ -16,7 +16,7 @@ jobs:
         run: |
           python3 -m venv .icon-venv
           .icon-venv/bin/python -m pip install --quiet cairosvg
-          python3 - <<'PY'
+          .icon-venv/bin/python - <<'PY'
           import cairosvg
           cairosvg.svg2png(url='BBVK-IOS/Assets.xcassets/AppIcon.appiconset/icon.svg', write_to='BBVK-IOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png', output_width=1024, output_height=1024)
           PY
